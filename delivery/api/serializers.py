@@ -1,6 +1,5 @@
 from rest_framework import serializers
-from customer.models import Place
-from delivery.models import DeliveryPerson,deliveryUser, Feedback, Contact, DeliveryPersonLocation
+from delivery.models import DeliveryPerson, deliveryUser, Feedback, Contact, DeliveryPersonLocation
 
 class DeliveryPersonSerializer(serializers.ModelSerializer):
     class Meta:
@@ -14,9 +13,9 @@ class DeliveryUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = deliveryUser
         fields = [
-            'id', 'username', 'email', 'is_superuser', 'name', 'state', 'city', 'place', 
-            'latitude', 'longitude', 'address' ,'password', 'is_staff', 
-            'is_active', 'date_joined', 'last_login', 'is_user', 
+            'id', 'username', 'email', 'is_superuser', 'name', 'campus_zone', 'campus_block',
+            'latitude', 'longitude', 'address', 'password', 'is_staff',
+            'is_active', 'date_joined', 'last_login', 'is_user',
             'is_restaurant', 'is_delivery',
         ]
         read_only_fields = ['id', 'last_login', 'date_joined']
@@ -41,12 +40,6 @@ class DeliveryUserSerializer(serializers.ModelSerializer):
             instance.set_password(password)
             instance.save()
         return instance
-    
-    def to_representation(self, instance):
-        # Custom method to ensure the hashed password is included in the response
-        representation = super().to_representation(instance)
-        representation['password'] = instance.password  # Include hashed password in response
-        return representation
     
     
 

@@ -1,180 +1,221 @@
+# InFOODsys — Online Food Ordering Platform
 
-# Food Ordering System
+InFOODsys is a full-stack food ordering platform for **customers**, **restaurants** and **delivery partners**.
+It combines a Django REST Framework backend with a modern single-page React application, and is ready to deploy on [Render](https://render.com).
 
-## Introduction
-The goal of this project is to streamline the interaction between customers and restaurants, improving the online food ordering experience. The platform will enable customers to search for restaurants, browse menus, place orders, and track their deliveries in real-time. For restaurants, it will provide a system to manage orders, assign delivery personnel, and offer live updates on order status. The platform will also integrate delivery management features, including real-time tracking and geolocation data capture, as well as email notifications for user registration, login, and order updates.
+## Features
 
-## Key Features
-### **Customer Features:**
-- **Restaurant Search**: Customers can search for restaurants based on name, cuisine, or location.
-- **Menu Browsing**: View menu items, including descriptions and prices.
-- **Order Placement**: Select items and place an order, with customizable options.
-- **Order Tracking**: Real-time updates on order status and live map tracking of deliveries.
+### Customers
+- Browse dishes and restaurants, search, filter by city/category and sort by price or name
+- Add items to a persistent cart, check out in one step and see orders grouped per restaurant
+- Track every order through a clear status timeline (Pending → Confirmed → Out for delivery → Delivered)
+- View restaurant, customer and rider locations on an OpenStreetMap map
+- Cancel eligible orders, rate the experience and send feedback
 
-### **Restaurant Features:**
-- **Order Management**: Restaurants can accept or decline incoming orders (e.g., "Out of Stock").
-- **Assign Delivery Personnel**: Allocate orders to specific delivery drivers.
-- **Order Status Updates**: Provide real-time updates to customers regarding their order (e.g., "In Progress," "Out for Delivery").
+### Restaurants
+- Dashboard with order counts, revenue and out-of-stock stats
+- Add, edit and remove menu items (with image upload) and toggle stock availability
+- Update order statuses and assign / reassign delivery partners
 
-### **Delivery Features:**
-- **Geolocation**: Capture and store real-time location data for deliveries.
-- **Live Updates**: Provide real-time map updates to customers.
+### Delivery partners
+- Dashboard listing active and completed deliveries with pickup and drop-off details
+- Start delivery, mark orders delivered and share live location from the browser
 
-## Project Scope
-### **For Customers:**
-- **Search for Restaurants**: Customers can search for restaurants by name, cuisine, or location.
-- **Browse Menus**: Customers can view menu items and select their desired food.
-- **Real-Time Order Tracking**: Customers can view the delivery status and estimated arrival time.
-- **Email Notifications**: Customers will receive confirmation emails upon order placement and successful delivery.
+### Auth & accounts
+- Role-aware registration and login for customers, restaurants and delivery partners
+- Cascading State → City → Place location picker
+- Profile management and password reset flow
 
-### **For Restaurants:**
-- **View and Manage Orders**: Restaurants can view incoming orders, accept or decline them, and track order statuses.
-- **Assign Delivery Personnel**: Allocate delivery tasks to available drivers based on proximity.
-- **Update Order Status**: Provide real-time updates on order progress, such as “Preparing”, “Out for Delivery”.
+## Tech stack
 
-### **Delivery Management:**
-- **Geolocation Tracking**: Real-time tracking of the delivery agent’s location during delivery.
-- **Live Map-based Updates**: Display delivery progress on a map in real-time for both customers and restaurant staff. 
+| Layer | Technology |
+| --- | --- |
+| Backend | Django 5.2, Django REST Framework, Token auth, `drf-spectacular` |
+| Frontend | React 18, Vite 5, React Router 6, Leaflet, lucide-react |
+| Database | SQLite locally, PostgreSQL on Render (`dj-database-url`) |
+| Static files | WhiteNoise (React build served from `/static/`) |
+| Deployment | Gunicorn, Render Blueprint (`render.yaml`), Docker |
 
-## Requirements
-### **Functional Requirements**
-#### **Customers:**
-- Ability to search for restaurants.
-- View restaurant menus and place orders.
-- Real-time tracking of orders.
-- Receive email notifications about registration, login, and order delivery.
+## Project structure
 
-#### **Restaurants:**
-- Ability to view, accept, or decline orders.(e.g., "Out Of Stock")
-- Assign delivery personnel to specific orders.
-- Update order statuses (e.g., "Confirmed", "Out for Delivery").
+```text
+.
+├── api/                       # Versioned REST API (/api/v1/)
+│   ├── auth_views.py          # register, login, logout, me, password reset
+│   ├── catalog_views.py       # states, cities, places, restaurants, foods
+│   ├── customer_views.py      # orders, feedback, contact
+│   ├── restaurant_views.py    # dashboard, menu CRUD, order management
+│   ├── delivery_views.py      # dashboard, order status, location updates
+│   ├── serializers.py         # JSON payload builders
+│   └── tests.py               # API test suite
+├── ordering/                  # Django project settings, urls, SPA view
+│   └── management/commands/seed_demo.py
+├── customer/ restaurant/ delivery/   # Django apps (models + legacy DRF API)
+├── frontend/                  # React + Vite single-page application
+│   ├── src/pages/             # Home, Browse, Cart, Orders, dashboards...
+│   ├── src/components/        # Layout, FoodCard, MapView, CartDrawer...
+│   ├── src/context/           # Auth, Cart, Toast providers
+│   └── src/api/client.js      # fetch wrapper with token auth
+├── media/                     # Demo images and uploaded dish photos
+├── build.sh                   # Render build script
+├── render.yaml                # Render Blueprint (web service + Postgres)
+├── Dockerfile                 # Optional container build
+└── requirements.txt
+```
 
-#### **Delivery Management:**
-- Record geolocation data for delivery personnel.
-- Display live map-based tracking for users and restaurants.
+## Local development
 
-### **Non-Functional Requirements**
-- **Usability**: Intuitive and easy-to-use interface for both customers and restaurants.
-- **High Availability**: The system must be accessible 24/7 with minimal downtime.
-- **Data Security**: Protection of customer, restaurant, and order data.
+### Prerequisites
+- Python 3.12+
+- Node.js 20+ and npm
 
-## Technologies Used
-### **Frontend:**
-- **HTML, CSS, JavaScript**: For web development.
+### 1. Backend setup
 
-### **Backend:**
-- **Django**: Framework for backend development, ensuring robust server-side functionality.
-- **Django REST Framework**: For creating the REST APIs that will connect the frontend and backend.
+```powershell
+# From the project root
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1        # Windows PowerShell
+# source .venv/bin/activate         # macOS / Linux
 
-### **Database:**
-- **SQLite**: For development and testing environments.
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
+```
 
-### **Deployment:**
-- **Docker**: Containerization to ensure consistency across different environments (local, staging, production).
+The backend is now at <http://127.0.0.1:8010>.
 
-## Version Control & IDE
-- **Version Control**: Git and GitHub to manage the codebase and collaboration.
-- **IDE**: Visual Studio Code for efficient development.
+### 2. Frontend setup
 
-## Installation and Setup
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/pythonandspring/Food-ordering.git
+In a second terminal, start the Vite dev server (it proxies `/api`, `/media` and `/static` to Django):
 
-2. Navigate to the project directory:
-   ```bash
-   cd Food-ordering
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
+Open <http://localhost:5173>.
 
-4. Run database migrations:
-   ```bash
-   python manage.py migrate
+To test the production build through Django instead:
 
-5. Start the development server:
-   ```bash
-   python manage.py runserver
+```bash
+cd frontend
+npm run build
+cd ..
+python manage.py collectstatic --noinput
+python manage.py runserver
+```
 
-## For Testing
-1. Run test command:
-   ```bash
-   python manage.py test
+and open <http://127.0.0.1:8010>.
 
-## For API Swagger
-1. Check the URL:
-   ```bash
-   localhost:8000/api/swagger/
+### Demo accounts
 
-## Development Workflow
-### **1. Initial Setup:**
-- Set up the Django project and configure SQLite for initial development.
-- Initialize the Git repository and connect it to GitHub for version control.
+`python manage.py seed_demo` seeds all 31 Chandigarh University (Gharuan) campus outlets, menus, riders and sample orders. All demo accounts use the password `demo1234`:
 
-### **2. Frontend Development:**
-- Design and build responsive web pages using JavaScript.
-- Integrate API calls for fetching restaurant data, placing orders, and tracking deliveries.
+| Role | Email |
+| --- | --- |
+| Customer | `demo@customer.com` |
+| Restaurant | `demo@restaurant.com` (Anjali Cafe and Restaurant) |
+| Restaurant | `dosa@restaurant.com`, `biryani@restaurant.com`, `green@restaurant.com`, `mumbai@restaurant.com` |
+| Delivery | `demo@delivery.com`, `ravi@delivery.com` |
 
-### **3. Backend Development:**
-- Create Django models for users, restaurants, orders, and delivery tracking.
-- Build views and serializers to serve data to the frontend via the Django REST framework.
+The login page has a **Fill demo** button for each role.
 
-### **4. Deployment:**
-- Containerize the application using Docker to ensure consistency across environments.
-- Test the application thoroughly before deploying to cloud platforms (e.g., Docker).
+A local dev superuser `root` / `root` is only created when `DEBUG=True` and no superuser exists.
+In any environment you can set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before running `seed_demo` to create an admin account.
 
-## System Design
-### **Architecture:**
-- **Modular**: Clear separation of concerns between frontend, backend, and database layers.
-- **Frontend**: Focus on user interface (UI) and interaction.
-- **Backend**: Manages business logic, handles data operations, and communicates with third-party APIs.
-- **Database**: Stores user, restaurant, and order-related data.
-- **Geolocation & Map Services**: Integrate third-party services like Google Maps API for delivery tracking.
+## API
 
-### **Layers:**
-1. **Presentation Layer**: The user interface that interacts with customers and restaurant staff.
-2. **Application Layer**: Implements the core business logic for order processing and management.
-3. **Data Layer**: Manages the database for user accounts, orders, restaurants, and geolocation data.
+- Base URL: `/api/v1/`
+- Auth: `Authorization: Token <key>` (token returned by `POST /api/v1/auth/login/`)
+- Interactive docs (legacy API): `/api/swagger/`, schema at `/api/schema/`
+- Legacy DRF viewsets remain available under `/api/` for backwards compatibility.
 
-## Screenshots
-**Homepage**:
-![Screenshot 2024-12-27 173503](https://github.com/user-attachments/assets/522d3aee-8906-4ee3-b396-ab1f1358000a)
-![Screenshot 2024-12-27 173532](https://github.com/user-attachments/assets/ad20ea88-ccd8-41ef-adf9-040e70c465fb)
-**Customer Login Page**:
-![Screenshot 2024-12-27 173635](https://github.com/user-attachments/assets/f054e8f8-2e80-4f55-bec5-c25a962b60fc)
-**Customer Registration Page**:
-![Screenshot 2024-12-27 173654](https://github.com/user-attachments/assets/d0a6dc2c-d32c-468a-a00e-a1b08bd3e000)
-![Screenshot 2024-12-27 173721](https://github.com/user-attachments/assets/812a94f4-1b63-492c-b169-57539802280b)
-**Customer Welcome Page**:
-![Screenshot 2024-12-27 174256](https://github.com/user-attachments/assets/85f7ae1b-bdea-4fd2-86c0-e88e454691a3)
-![Screenshot 2024-12-27 174413](https://github.com/user-attachments/assets/3e116fb3-7a4e-49cc-a381-67b4cbb7d1f8)
-**Restaurant Login Page**:
-![Screenshot 2024-12-27 174503](https://github.com/user-attachments/assets/0e087554-8506-49be-80da-ed426c693bd8)
-**Restaurant Registration Page**:
-![Screenshot 2024-12-27 174521](https://github.com/user-attachments/assets/a8dcceb7-d282-487e-bdf4-2feeae5310e6)
-![Screenshot 2024-12-27 174534](https://github.com/user-attachments/assets/9a21bc97-7278-4df6-9310-4957441398d5)
-**Restaurant Welcome Page**:
-![Screenshot 2024-12-27 174656](https://github.com/user-attachments/assets/cef3286d-468c-45f2-a8b7-9154edaf0554)
-![Screenshot 2024-12-27 174708](https://github.com/user-attachments/assets/6bfc0502-109d-48cf-b8f6-8be24a972625)
-**Delivery Person Login Page**:
-![Screenshot 2024-12-27 174849](https://github.com/user-attachments/assets/b9f5185c-f109-4232-a3c4-100da6b4ea0e)
-**Delivery Person Registration Page**:
-![Screenshot 2024-12-27 174902](https://github.com/user-attachments/assets/9f2565e7-49a3-40d1-b926-50761735fe02)
-![Screenshot 2024-12-27 174916](https://github.com/user-attachments/assets/4f8d70dd-4c3d-4ea7-99de-b656001ae4b1)
-**Delivery Person Welcome Page**:
-![Screenshot 2024-12-27 175402](https://github.com/user-attachments/assets/52556393-f408-46ec-b27a-b7bad31156a2)
-**Feedback Form**:
-![Screenshot 2024-12-27 174139](https://github.com/user-attachments/assets/5c435e0b-73e5-41c1-97c8-eff3a976158f)
-**Swagger**:
-![Screenshot 2024-12-27 200731](https://github.com/user-attachments/assets/e059c2ec-7a4f-4472-b312-20dedb609ea7)
+Key endpoints:
 
-## Future Enhancements
-- **Payment Integration**: Integrate secure online payment gateways (e.g., Stripe or PayPal) to handle transactions directly through the platform.
-- **Advanced Analytics**: Provide restaurants with analytics on customer preferences, best-selling items, and order trends.
-- **Mobile Applications**: Develop iOS and Android apps to extend the platform’s reach.
-- **AI Recommendations**: Implement recommendation algorithms to suggest restaurants and menu items based on user preferences and past orders.
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/api/v1/auth/register/{customer,restaurant,delivery}/` | Register and receive a token |
+| POST | `/api/v1/auth/login/` | Login with `email`, `password`, optional `role` |
+| GET/PATCH | `/api/v1/auth/me/` | Current user / update profile |
+| POST | `/api/v1/auth/forgot-password/`, `/api/v1/auth/reset-password/` | Password reset |
+| GET | `/api/v1/locations/states/`, `/cities/`, `/places/` | Location cascade |
+| GET | `/api/v1/restaurants/`, `/api/v1/restaurants/<id>/` | Restaurants and menus |
+| GET | `/api/v1/foods/`, `/api/v1/foods/categories/` | Dish catalog with search & filters |
+| GET/POST | `/api/v1/customer/orders/` | List / place orders |
+| GET | `/api/v1/customer/orders/<id>/` | Order detail with live tracking |
+| POST | `/api/v1/customer/orders/<id>/cancel/` | Cancel a pending/confirmed order |
+| POST | `/api/v1/feedback/`, `/api/v1/contact/` | Feedback and contact form |
+| GET | `/api/v1/restaurant/dashboard/` | Restaurant stats, menu, orders, riders |
+| POST/GET | `/api/v1/restaurant/menu/` | Add / list menu items (multipart upload) |
+| PATCH/DELETE | `/api/v1/restaurant/menu/<id>/` | Edit / delete a menu item |
+| POST | `/api/v1/restaurant/menu/<id>/toggle-stock/` | Toggle out-of-stock |
+| PATCH | `/api/v1/restaurant/orders/<id>/status/` | Update order status |
+| POST | `/api/v1/restaurant/orders/<id>/assign/` | Assign delivery partner |
+| DELETE | `/api/v1/restaurant/orders/<id>/` | Delete an order |
+| GET | `/api/v1/delivery/dashboard/` | Rider profile, stats and orders |
+| PATCH | `/api/v1/delivery/orders/<id>/status/` | Start delivery / mark delivered |
+| POST | `/api/v1/delivery/location/` | Share live latitude/longitude |
 
-## Conclusion
-This project aims to provide a comprehensive solution for the food delivery industry, improving the user experience for customers and streamlining operations for restaurants. By leveraging modern web technologies, scalable architecture, and real-time tracking features, the platform is well-positioned to meet the demands of high traffic volumes while offering a seamless experience.
+## Testing
 
+```bash
+python manage.py test
+```
+
+The suite covers models, the v1 API flows (auth, catalog, orders, restaurant/delivery dashboards, password reset) and SPA serving.
+
+## Deploying to Render
+
+### One-click Blueprint
+
+1. Push this repository to GitHub/GitLab.
+2. In the Render dashboard choose **New → Blueprint** and select the repository.
+3. Render reads `render.yaml`, provisions a free PostgreSQL database and creates the web service.
+   It generates `SECRET_KEY`, sets `DEBUG=False`, connects `DATABASE_URL`, and allows `.onrender.com` hosts.
+4. The build runs `build.sh`:
+   - installs Python dependencies,
+   - runs `npm ci && npm run build` in `frontend/`,
+   - collects static files,
+   - runs migrations,
+   - runs `seed_demo` (idempotent, safe on every deploy).
+5. Gunicorn starts the app with `gunicorn ordering.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120`.
+
+### Manual Web Service
+
+If you prefer not to use the Blueprint:
+
+- **Build command:** `bash ./build.sh`
+- **Start command:** `gunicorn ordering.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120`
+- **Health check path:** `/`
+- Create a Render PostgreSQL instance and set its internal connection string as `DATABASE_URL`.
+- Environment variables: `PYTHON_VERSION=3.12.0`, `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS=.onrender.com`, `CSRF_TRUSTED_ORIGINS=https://*.onrender.com`.
+
+### Optional environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Creates a superuser during `seed_demo` (for `/admin/`) |
+| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | Enable SMTP email delivery; otherwise emails are printed to the console |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS` | Custom SMTP server (defaults: Gmail, 587, TLS) |
+| `SECURITY_*` | Security cookie/HSTS toggles when `DEBUG=False` |
+
+### Notes about Render
+
+- **Media uploads are ephemeral** on Render's default filesystem: newly uploaded dish photos are lost when the service redeploys or restarts. Demo images bundled in `media/` are always available. For persistent uploads, connect an S3-compatible bucket or a Render disk mounted at `/opt/render/project/src/media`.
+- Free Render services sleep after inactivity; the first request after a sleep takes a few seconds.
+- `seed_demo` will create the demo accounts (`demo@customer.com`, `demo@restaurant.com`, `demo@delivery.com` — password `demo1234`) on production as well. Remove or guard the seed step in `build.sh` if you don't want demo data on a public deployment.
+
+## Docker
+
+```bash
+docker build -t infoodsys .
+docker run -p 8010:8010 -e DEBUG=False -e SECRET_KEY=change-me infoodsys
+```
+
+Then open <http://127.0.0.1:8010>.
+
+## License
+
+See [LICENSE](LICENSE).

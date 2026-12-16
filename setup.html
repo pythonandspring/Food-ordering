@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>InFOODsys Setup Assistant</title>
+<style>
+  :root {
+    --brand: #c44528;
+    --brand-soft: #fff1ec;
+    --ink: #3d2b1f;
+    --muted: #665143;
+    --bg: #fbf8f2;
+    --surface: #ffffff;
+    --border: rgba(61, 43, 31, 0.14);
+    --border-strong: rgba(61, 43, 31, 0.26);
+    --green: #1e6b46;
+    --green-bg: rgba(30, 107, 70, 0.1);
+    --radius: 10px;
+    --shadow: 0 10px 30px rgba(61, 43, 31, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  .brand-mark {
+    width: 40px; height: 40px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--brand), #e8784f);
+    display: grid; place-items: center; color: #fff; font-weight: 800;
+  }
+  h1 { font-size: 1.75rem; letter-spacing: -0.02em; }
+  h2 { font-size: 1.25rem; margin: 32px 0 12px; color: var(--ink); }
+  h3 { font-size: 1rem; margin: 20px 0 8px; color: var(--muted); }
+  p { color: var(--muted); font-size: 0.95rem; }
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+  .os-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .tab.active {
+    background: var(--brand);
+    color: #fff;
+    border-color: var(--brand);
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  .code-block {
+    position: relative;
+    background: #1d1b18;
+    color: #f3e9d2;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 12px 0;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 0.85rem;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .copy-btn.copied { background: var(--green); border-color: var(--green); }
+  .checklist {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+  }
+  .checklist li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checkbox {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 5px;
+    cursor: pointer;
+    flex: none;
+    transition: border-color 140ms;
+  }
+  .checkbox.checked {
+    border-color: var(--green);
+    background: var(--green);
+    position: relative;
+  }
+  .checkbox.checked::after {
+    content: '✓';
+    color: #fff;
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+  .demo-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.9rem;
+  }
+  .demo-table th, .demo-table td {
+    border-bottom: 1px solid var(--border);
+    padding: 10px;
+    text-align: left;
+  }
+  .demo-table th { color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; }
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 16px 0; }
+  .steps li { counter-increment: step; padding: 12px 0 12px 44px; position: relative; border-bottom: 1px solid var(--border); }
+  .steps li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--brand); color: #fff; font-weight: 800;
+    display: grid; place-items: center; font-size: 0.9rem;
+  }
+  .accordion {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .accordion-header {
+    padding: 12px 16px;
+    background: var(--bg);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .accordion-header .arrow {
+    width: 16px; height: 16px; border: 2px solid var(--muted);
+    border-top: none; border-right: none; transform: rotate(-45deg); transition: transform 0.2s;
+  }
+  .accordion-header.open .arrow { transform: rotate(135deg); }
+  .accordion-body { display: none; padding: 16px; font-size: 0.9rem; color: var(--muted); }
+  .accordion-body.open { display: block; }
+  .progress {
+    height: 6px; background: rgba(61,43,31,0.08); border-radius: 3px; margin: 24px 0; overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%; width: 0%; background: var(--brand); border-radius: 3px; transition: width 0.4s ease;
+  }
+  footer {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } .container { padding: 16px; } }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="brand-mark">I<span style="color:#ffb703">F</span>OODsys</div>
+    <h1>Setup Assistant</h1>
+  </header>
+
+  <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+  <section class="section">
+    <h2>1 · Prerequisites</h2>
+    <p>Before you begin, make sure you have the following installed:</p>
+    <div class="grid-2">
+      <div>
+        <h3>Python</h3>
+        <p>Version 3.12 or newer. Used for the Django backend.</p>
+        <div class="code-block">python --version</div>
+      </div>
+      <div>
+        <h3>Node.js & npm</h3>
+        <p>Node 20 or newer. Used for the React frontend (Vite).</p>
+        <div class="code-block">node -v<br>npm -v</div>
+      </div>
+      <div style="grid-column: span 2">
+        <h3>Git</h3>
+        <p>Used to clone the repository.</p>
+        <div class="code-block">git --version</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>2 · Clone the repository</h2>
+    <div class="code-block">git clone https://github.com/<your-username>/Food-ordering.git<br>cd Food-ordering</div>
+    <div class="copy-btn" onclick="copy(this)">Copy</div>
+  </section>
+
+  <section class="section">
+    <h2>3 · Backend (Django)</h2>
+    <p>Create a virtual environment, install dependencies, run migrations, seed demo data, and start the server.</p>
+
+    <div class="os-tabs">
+      <div class="tab active" data-os="win" onclick="switchTab('win')">Windows (PowerShell)</div>
+      <div class="tab" data-os="unix" onclick="switchTab('unix')">macOS / Linux</div>
+    </div>
+
+    <div class="tab-pane active" id="pane-win">
+      <div class="code-block"># Create virtualenv<br>python -m venv .venv<br><br># Activate it<br>.\.venv\Scripts\Activate.ps1<br><br># Install dependencies<br>pip install -r requirements.txt</div>
+      <div class="copy-btn" onclick="copy(this)">Copy</div>
+      <div class="code-block">python manage.py migrate<br>python manage.py seed_demo<br>python manage.py runserver</div>
+      <div class="copy-btn" onclick="copy(this)">Copy</div>
+    </div>
+
+    <div class="tab-pane" id="pane-unix">
+      <div class="code-block"># Create virtualenv<br>python -m venv .venv<br><br># Activate it<br>source .venv/bin/activate<br><br># Install dependencies<br>pip install -r requirements.txt</div>
+      <div class="copy-btn" onclick="copy(this)">Copy</div>
+      <div class="code-block">python manage.py migrate<br>python manage.py seed_demo<br>python manage.py runserver</div>
+      <div class="copy-btn" onclick="copy(this)">Copy</div>
+    </div>
+
+    <p><strong>Backend URL:</strong> <a href="http://127.0.0.1:8000" target="_blank" rel="noopener">http://127.0.0.1:8000</a></p>
+  </section>
+
+  <section class="section">
+    <h2>4 · Frontend (React + Vite)</h2>
+    <p>Open a second terminal and run the Vite dev server. It proxies API requests to Django automatically.</p>
+    <div class="code-block">cd frontend<br>npm install<br>npm run dev</div>
+    <div class="copy-btn" onclick="copy(this)">Copy</div>
+    <p><strong>Frontend URL:</strong> <a href="http://localhost:5173" target="_blank" rel="noopener">http://localhost:5173</a></p>
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggle(this)">Production build through Django <span class="arrow"></span></div>
+      <div class="accordion-body" id="acc-prod">
+        <div class="code-block">cd frontend<br>npm run build<br>cd ..<br>python manage.py collectstatic --noinput<br>python manage.py runserver</div>
+        <div class="copy-btn" onclick="copy(this)">Copy</div>
+        <p>Then open <a href="http://127.0.0.1:8000" target="_blank" rel="noopener">http://127.0.0.1:8000</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>5 · Demo accounts</h2>
+    <p>All demo accounts use password <strong>demo1234</strong>. The login page has a <strong>Fill demo</strong> button for each role.</p>
+    <table class="demo-table">
+      <thead><tr><th>Role</th><th>Email</th></tr></thead>
+      <tbody>
+        <tr><td>Customer</td><td><code>demo@customer.com</code></td></tr>
+        <tr><td>Restaurant</td><td><code>demo@restaurant.com</code> (Spice Route Kitchen)</td></tr>
+        <tr><td>Restaurant</td><td><code>dosa@restaurant.com</code>, <code>biryani@restaurant.com</code>, <code>green@restaurant.com</code>, <code>mumbai@restaurant.com</code></td></tr>
+        <tr><td>Delivery</td><td><code>demo@delivery.com</code>, <code>ravi@delivery.com</code></td></tr>
+      </tbody>
+    </table>
+    <p>A local dev superuser <code>root</code> / <code>root</code> is created automatically when <code>DEBUG=True</code> and no superuser exists.</p>
+  </section>
+
+  <section class="section">
+    <h2>6 · Run the test suite</h2>
+    <div class="code-block">python manage.py test</div>
+    <div class="copy-btn" onclick="copy(this)">Copy</div>
+  </section>
+
+  <section class="section">
+    <h2>7 · Deploy to Render</h2>
+    <p>Use the included <code>render.yaml</code> Blueprint:</p>
+    <ol class="steps">
+      <li>Push this repository to GitHub or GitLab.</li>
+      <li>In Render: <strong>New → Blueprint Instance</strong> → connect your repository.</li>
+      <li>Render provisions a free PostgreSQL database and the web service.</li>
+      <li><code>build.sh</code> runs: installs Python deps, builds React, collects static files, runs migrations, seeds demo data.</li>
+      <li>Gunicorn starts: <code>gunicorn ordering.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120</code>.</li>
+    </ol>
+    <p><strong>Manual alternative:</strong></p>
+    <ul>
+      <li><strong>Build command:</strong> <code>bash ./build.sh</code></li>
+      <li><strong>Start command:</strong> <code>gunicorn ordering.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120</code></li>
+      <li><strong>Health check:</strong> <code>/</code></li>
+    </ul>
+    <p><strong>Environment variables:</strong> <code>PYTHON_VERSION=3.12.0</code>, <code>SECRET_KEY</code>, <code>DEBUG=False</code>, <code>ALLOWED_HOSTS=.onrender.com</code>, <code>CSRF_TRUSTED_ORIGINS=https://*.onrender.com</code></p>
+  </section>
+
+  <section class="section">
+    <h2>8 · Docker</h2>
+    <div class="code-block">docker build -t infoodsys .<br>docker run -p 8000:8000 -e DEBUG=False -e SECRET_KEY=change-me infoodsys</div>
+    <div class="copy-btn" onclick="copy(this)">Copy</div>
+    <p><strong>Open:</strong> <a href="http://127.0.0.1:8000" target="_blank" rel="noopener">http://127.0.0.1:8000</a></p>
+  </section>
+
+  <section class="section">
+    <h2>Setup checklist</h2>
+    <ul class="checklist">
+      <li><label><span class="checkbox" id="c1" onclick="toggleCheck('c1')"></span> Python 3.12+ installed</label></li>
+      <li><label><span class="checkbox" id="c2" onclick="toggleCheck('c2')"></span> Node.js 20+ installed</label></li>
+      <li><label><span class="checkbox" id="c3" onclick="toggleCheck('c3')"></span> Repository cloned</label></li>
+      <li><label><span class="checkbox" id="c4" onclick="toggleCheck('c4')"></span> Backend dependencies installed</label></li>
+      <li><label><span class="checkbox" id="c5" onclick="toggleCheck('c5')"></span> Migrations applied</label></li>
+      <li><label><span class="checkbox" id="c6" onclick="toggleCheck('c6')"></span> Demo data seeded</label></li>
+      <li><label><span class="checkbox" id="c7" onclick="toggleCheck('c7')"></span> Backend running on :8000</label></li>
+      <li><label><span class="checkbox" id="c8" onclick="toggleCheck('c8')"></span> Frontend dependencies installed</label></li>
+      <li><label><span class="checkbox" id="c9" onclick="toggleCheck('c9')"></span> Frontend running on :5173</label></li>
+    </ul>
+  </section>
+
+  <footer>
+    InFOODsys · Setup Assistant · <a href="SETUP.md" target="_blank" rel="noopener">View markdown guide</a>
+  </footer>
+</div>
+
+<script>
+  function switchTab(os) {
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.os === os);
+    });
+    document.querySelectorAll('.tab-pane').forEach(p => {
+      p.classList.toggle('active', p.id === 'pane-' + os);
+    });
+    updateProgress();
+  }
+
+  function toggle(header) {
+    const body = header.nextElementSibling;
+    const open = body.classList.toggle('open');
+    header.classList.toggle('open', open);
+    header.querySelector('.arrow').classList.toggle('open', open);
+    updateProgress();
+  }
+
+  function toggleCheck(id) {
+    const el = document.getElementById(id);
+    el.classList.toggle('checked');
+    updateProgress();
+  }
+
+  function copy(btn) {
+    const block = btn.parentElement.querySelector('.code-block');
+    if (!block) return;
+    const text = block.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const original = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = original;
+        btn.classList.remove('copied');
+      }, 1500);
+    });
+  }
+
+  function updateProgress() {
+    const checked = document.querySelectorAll('.checkbox.checked').length;
+    const total = document.querySelectorAll('.checkbox').length;
+    const panes = document.querySelectorAll('.tab-pane.active').length;
+    const accordions = document.querySelectorAll('.accordion-body.open').length;
+    const pct = Math.round(((checked / total) * 0.6 + (panes / 2) * 0.2 + (accordions / 2) * 0.2) * 100);
+    document.getElementById('progressBar').style.width = Math.min(pct, 100) + '%';
+  }
+
+  document.querySelectorAll('.checkbox').forEach(c => c.addEventListener('click', updateProgress));
+  document.querySelectorAll('.accordion-body').forEach(c => c.addEventListener('click', updateProgress));
+  updateProgress();
+</script>
+
+</body>
+</html>

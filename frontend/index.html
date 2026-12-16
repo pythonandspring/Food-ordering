@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-theme="dinner">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#2d1b0e" />
+    <meta
+      name="description"
+      content="InFOODsys Chandigarh University — browse campus outlets, food courts, and order verified campus dishes."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%232d1b0e'/%3E%3Cpath d='M7 20c0-5 4-9 9-9s9 4 9 9H7Z' fill='%23f3e9d2'/%3E%3Ccircle cx='16' cy='9' r='2' fill='%23e8784f'/%3E%3Crect x='6' y='22' width='20' height='2.2' rx='1.1' fill='%23e8784f'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <title>InFOODsys — Chandigarh University Campus Food Outlets</title>
+    <script>
+      try {
+        var t = localStorage.getItem("infoodsys-service");
+        if (t === "dinner" || t === "midnight" || t === "brunch") {
+          document.documentElement.dataset.theme = t;
+          var mc = { dinner: "#2d1b0e", midnight: "#0a0a0a", brunch: "#f5efe4" }[t];
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta && mc) meta.setAttribute("content", mc);
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

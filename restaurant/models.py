@@ -1,27 +1,34 @@
 from django.db import models
-from django.forms import ValidationError
-from django.core.validators import MinValueValidator , MaxValueValidator
-# Create your models here.
-from django.db import models
-from customer.models import CustomUser  # Import CustomUser from the user app
-from phonenumber_field.modelfields import PhoneNumberField
-from customer.models import State, City, Place
+from customer.models import CustomUser
 
 class restaurantUser(CustomUser):
-    restaurantName = models.CharField(max_length=50)
+    restaurantName = models.CharField(max_length=120)
+    campus_zone = models.CharField(max_length=80, default="CU Central Campus")
+    campus_block = models.CharField(max_length=120, default="CU Campus")
     address = models.TextField()
-    restaurantContact = PhoneNumberField()
-    state = models.ForeignKey(State, on_delete=models.CASCADE, default=1)  # Ensure State with id=1 exists
-    city = models.ForeignKey(City, on_delete=models.CASCADE, default=1)    # Ensure City with id=1 exists
-    place = models.CharField(max_length=50)
+    restaurantContact = models.CharField(max_length=80, blank=True, default="")
+    cuisines = models.CharField(max_length=255, blank=True, default="")
+    opening_hours = models.CharField(max_length=160, blank=True, default="")
+    rating = models.DecimalField(max_digits=3, decimal_places=1, null=True, blank=True)
+    review_count = models.PositiveIntegerField(default=0)
+    approx_cost = models.CharField(max_length=80, blank=True, default="")
+    listing_source = models.CharField(max_length=160, blank=True, default="")
+    menu_summary = models.TextField(blank=True, default="")
+    is_menu_verified = models.BooleanField(default=False)
+    is_takeaway_only = models.BooleanField(default=False)
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
 
+    def __str__(self):
+        return f"{self.restaurantName} ({self.campus_block})"
+
 class foodItems(models.Model):
     name = models.CharField(max_length=255) # Name of the food item
-    price = models.DecimalField(max_digits=10, decimal_places=2) # Price of the food item
-    image = models.ImageField(upload_to='images/') # Image of the food item
-    category = models.CharField(max_length=255,default="None")  # Category of the food item
+    price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True) # Null when directory lacks verified price
+    image = models.ImageField(upload_to='images/', blank=True, null=True) # Image of the food item
+    category = models.CharField(max_length=255, default="Campus Specials")  # Category of the food item
+    description = models.CharField(max_length=255, blank=True, default="")
+    is_price_verified = models.BooleanField(default=False)
     restaurantName = models.ForeignKey(restaurantUser, related_name='food_items', on_delete=models.CASCADE)
     is_out_of_stock = models.BooleanField(default=False)
 

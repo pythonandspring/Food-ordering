@@ -20,7 +20,8 @@ class OrderSerializer(serializers.ModelSerializer):
 
 
 class CustomerUserSerializer(serializers.ModelSerializer):
-    place = serializers.CharField(required=False)
+    campus_block = serializers.CharField(required=False)
+    campus_zone = serializers.CharField(required=False)
     customer = serializers.PrimaryKeyRelatedField(read_only=True)
     password = serializers.CharField(write_only=True)
     orders = serializers.SerializerMethodField(read_only=True)
@@ -28,9 +29,9 @@ class CustomerUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = customerUser
         fields = [
-            'id', 'username', 'email', 'is_superuser', 'name', 'state', 'city', 'place', 
-            'latitude', 'longitude', 'address', 'customer', 'orders' ,'password', 'is_staff', 
-            'is_active', 'date_joined', 'last_login', 'is_user', 
+            'id', 'username', 'email', 'is_superuser', 'name', 'campus_zone', 'campus_block',
+            'latitude', 'longitude', 'address', 'customer', 'orders', 'password', 'is_staff',
+            'is_active', 'date_joined', 'last_login', 'is_user',
             'is_restaurant', 'is_delivery',
         ]
         read_only_fields = ['id', 'last_login', 'date_joined', 'customer']
@@ -79,27 +80,6 @@ class CustomerUserSerializer(serializers.ModelSerializer):
 
         # Proceed with updating the customerUser instance
         return super().update(instance, validated_data)
-    
-    def to_representation(self, instance):
-        # Custom method to ensure the hashed password is included in the response
-        representation = super().to_representation(instance)
-        representation['password'] = instance.password  # Include hashed password in response
-        return representation
-    
-class StateSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = State
-        fields = '__all__'
-
-class CitySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = City
-        fields = '__all__'
-
-class PlaceSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Place
-        fields = '__all__'
 
 
 

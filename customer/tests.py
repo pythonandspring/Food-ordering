@@ -1,15 +1,11 @@
 from django.test import TestCase
 from django.core.exceptions import ValidationError
-from .models import State, City, Place, CustomUser, customerUser, Contact, Customer, Order
+from .models import CustomUser, customerUser, Contact, Customer, Order
 
 class ModelsTestCase(TestCase):
 
     def setUp(self):
         # Set up initial data for tests
-        self.state = State.objects.create(name="Test State")
-        self.city = City.objects.create(name="Test City", state=self.state)
-        self.place = Place.objects.create(name="Test Place", city=self.city)
-
         self.customer_user = CustomUser.objects.create_user(
             username="testuser",
             password="password123",
@@ -18,7 +14,7 @@ class ModelsTestCase(TestCase):
 
         self.customer = Customer.objects.create(
             name="Test Customer",
-            address="123 Test Address",
+            address="Tower B, Zakir Boys Hostel, CU",
             phone_number="1234567890",
             email="testcustomer@example.com",
             password="securepassword"
@@ -26,33 +22,25 @@ class ModelsTestCase(TestCase):
 
         self.customer_user_profile = customerUser.objects.create(
             name="Test Customer",
-            state=self.state,
-            city=self.city,
-            place="Test Place",
-            address="123 Test Address",
+            campus_zone="Hostels & Gate 4",
+            campus_block="Zakir Boys Hostel",
+            address="Tower B, Room 101",
             customer=self.customer
         )
 
         self.order = Order.objects.create(
             customer=self.customer_user_profile,
-            item="Test Item",
+            item="Veg Roll (x1)",
             quantity=1,
-            category="Test Category",
-            sum_of_price=9.99,
+            category="Rolls & Wraps",
+            sum_of_price=40.00,
             order_no="ORD123",
-            restaurant_name="Test Restaurant",
+            restaurant_name="Anjali Cafe and Restaurant",
         )
 
-    def test_state_creation(self):
-        self.assertEqual(self.state.name, "Test State")
-
-    def test_city_creation(self):
-        self.assertEqual(self.city.name, "Test City")
-        self.assertEqual(self.city.state, self.state)
-
-    def test_place_creation(self):
-        self.assertEqual(self.place.name, "Test Place")
-        self.assertEqual(self.place.city, self.city)
+    def test_campus_zone_and_block(self):
+        self.assertEqual(self.customer_user_profile.campus_zone, "Hostels & Gate 4")
+        self.assertEqual(self.customer_user_profile.campus_block, "Zakir Boys Hostel")
 
     def test_customer_user_creation(self):
         self.assertTrue(self.customer_user.is_user)
@@ -70,12 +58,12 @@ class ModelsTestCase(TestCase):
             self.customer.clean()
 
     def test_order_creation(self):
-        self.assertEqual(self.order.item, "Test Item")
+        self.assertEqual(self.order.item, "Veg Roll (x1)")
         self.assertEqual(self.order.quantity, 1)
-        self.assertEqual(self.order.category, "Test Category")
-        self.assertEqual(self.order.sum_of_price, 9.99)
+        self.assertEqual(self.order.category, "Rolls & Wraps")
+        self.assertEqual(self.order.sum_of_price, 40.00)
         self.assertEqual(self.order.order_no, "ORD123")
-        self.assertEqual(self.order.restaurant_name, "Test Restaurant")
+        self.assertEqual(self.order.restaurant_name, "Anjali Cafe and Restaurant")
 
     def test_order_status_choices(self):
         choices = dict(self.order.get_status_choices)
@@ -83,7 +71,7 @@ class ModelsTestCase(TestCase):
         self.assertIn("DELIVERED", choices)
 
     def test_get_orders_for_restaurant(self):
-        orders = Order.get_orders_for_restaurant("Test Restaurant")
+        orders = Order.get_orders_for_restaurant("Anjali Cafe and Restaurant")
         self.assertIn(self.order, orders)
 
     def test_get_orders_for_delivery_person(self):
@@ -113,7 +101,10 @@ class ModelsTestCase(TestCase):
         self.assertEqual(self.order.comments, "Test comment")
 
     def test_customer_user_str(self):
-        self.assertEqual(str(self.customer_user_profile), "Test Customer - Test Place, Test City, Test State")
+        self.assertEqual(
+            str(self.customer_user_profile),
+            "Test Customer - Zakir Boys Hostel (Hostels & Gate 4)",
+        )
 
     def test_order_str(self):
         self.assertEqual(str(self.order), "Order ORD123 - Test Customer")

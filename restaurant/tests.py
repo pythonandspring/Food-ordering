@@ -5,8 +5,7 @@ from django.test import TestCase
 from django.core.exceptions import ValidationError
 from restaurant.models import Restaurant, Cart, Product, Payment
 from django.test import TestCase
-from restaurant.models import State, City, Place, CustomUser
-from customer.models import  customerUser, Contact, Customer, Order
+from customer.models import CustomUser, customerUser, Contact, Customer, Order
 from restaurant.models import restaurantUser, foodItems, Cart, Product, Payment
 
 class RestaurantModelTest(TestCase):
@@ -185,10 +184,6 @@ class PaymentModelTest(TestCase):
 class ModelsTestCase(TestCase):
 
     def setUp(self):
-        self.state = State.objects.create(name="Test State")
-        self.city = City.objects.create(name="Test City", state=self.state)
-        self.place = Place.objects.create(name="Test Place", city=self.city)
-
         self.customer_user = CustomUser.objects.create_user(
             username="testuser",
             password="password123",
@@ -197,7 +192,7 @@ class ModelsTestCase(TestCase):
 
         self.customer = Customer.objects.create(
             name="Test Customer",
-            address="123 Test Address",
+            address="Zakir Hostel, CU",
             phone_number="1234567890",
             email="testcustomer@example.com",
             password="securepassword"
@@ -205,22 +200,20 @@ class ModelsTestCase(TestCase):
 
         self.customer_user_profile = customerUser.objects.create(
             name="Test Customer",
-            state=self.state,
-            city=self.city,
-            place="Test Place",
-            address="123 Test Address",
+            campus_zone="Hostels & Gate 4",
+            campus_block="Zakir Boys Hostel",
+            address="Tower B, CU",
             customer=self.customer
         )
 
         self.restaurant_user = restaurantUser.objects.create(
             username="testrestaurant",
             password="password123",
-            restaurantName="Test Restaurant",
-            address="123 Restaurant Address",
-            restaurantContact="+1234567890",
-            state=self.state,
-            city=self.city,
-            place="Test Place"
+            restaurantName="Test CU Outlet",
+            address="D6 Block, South Campus, CU",
+            restaurantContact="+919876543210",
+            campus_zone="D6 & South Campus",
+            campus_block="D6 Block / Star Building",
         )
 
         self.food_item = foodItems.objects.create(
@@ -251,21 +244,13 @@ class ModelsTestCase(TestCase):
             card_no="4111111111111111"
         )
 
-    def test_edit_state(self):
-        self.state.name = "Updated State"
-        self.state.save()
-        self.assertEqual(State.objects.get(id=self.state.id).name, "Updated State")
-
-    def test_delete_city(self):
-        city_id = self.city.id
-        self.city.delete()
-        with self.assertRaises(City.DoesNotExist):
-            City.objects.get(id=city_id)
-
-    def test_update_place(self):
-        self.place.name = "Updated Place"
-        self.place.save()
-        self.assertEqual(Place.objects.get(id=self.place.id).name, "Updated Place")
+    def test_update_outlet_block(self):
+        self.restaurant_user.campus_block = "C1 Block"
+        self.restaurant_user.campus_zone = "C1 & Food Courts"
+        self.restaurant_user.save()
+        refreshed = restaurantUser.objects.get(id=self.restaurant_user.id)
+        self.assertEqual(refreshed.campus_block, "C1 Block")
+        self.assertEqual(refreshed.campus_zone, "C1 & Food Courts")
 
     def test_edit_customer(self):
         self.customer.name = "Updated Customer"

@@ -1,24 +1,17 @@
 from django.test import TestCase
-
-# Create your tests here.
-from django.test import TestCase
 from datetime import date
-from customer.models import State, City, Place, CustomUser
 from .models import deliveryUser, Feedback, Contact, DeliveryPerson, DeliveryPersonLocation
 
 class DeliveryUserModelTest(TestCase):
     def setUp(self):
-        self.state = State.objects.create(name="Test State")
-        self.city = City.objects.create(name="Test City", state=self.state)
         self.delivery_user = deliveryUser.objects.create(
             username="deliveryuser",
             name="John Doe",
-            address="123 Test Street",
-            state=self.state,
-            city=self.city,
-            place="Test Place",
-            latitude=12.345678,
-            longitude=98.765432
+            address="Main Gate Stand, CU Gharuan",
+            campus_zone="Academic & Main Gate",
+            campus_block="Block 2 / University Path",
+            latitude=30.7704,
+            longitude=76.5767
         )
 
     def test_delivery_user_creation(self):
