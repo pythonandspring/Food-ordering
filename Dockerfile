@@ -1,28 +1,27 @@
-FROM python:3.9-alpine
+# ---------- Frontend build ----------
+FROM node:20-alpine AS frontend
+WORKDIR /app/frontend
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
 
-ENV PYTHONUNBUFFERED=1
+# ---------- Django application ----------
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PORT=8010
 
-# Install system dependencies
-RUN apk update \
-    && apk add postgresql-dev gcc python3-dev musl-dev mariadb-connector-c-dev
+WORKDIR /app
 
-WORKDIR /django
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
 
-COPY requirements.txt requirements.txt
-
-# Install Python dependencies
-RUN pip3 install --no-cache-dir -r requirements.txt -v
-
-# Copy the entire project into the Docker image
 COPY . .
+COPY --from=frontend /app/frontend/dist ./frontend/dist
 
-# Run migrations and create a superuser
-RUN python manage.py migrate
+RUN python manage.py collectstatic --noinput
 
-# Run Django migrations and create a superuser
-# RUN python manage.py migrate
-# RUN echo "from django.contrib.auth.models import User; User.objects.create_superuser('admin', 'admin@example.com', 'admin')" | python manage.py shell
+EXPOSE 8010
 
-EXPOSE 8000
-
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_demo && gunicorn ordering.wsgi:application --bind 0.0.0.0:${PORT} --workers 2 --timeout 120"]

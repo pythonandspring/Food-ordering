@@ -1,4 +1,29 @@
 from django.db import models
+from datetime import date, timedelta
+from customer.models import CustomUser
+
+class deliveryUser(CustomUser):
+    name = models.CharField(max_length=80)
+    campus_zone = models.CharField(max_length=80, default="CU Central Campus")
+    campus_block = models.CharField(max_length=120, default="CU Campus")
+    address = models.TextField()
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+
+    def __str__(self):
+        return self.name  # Use name for display
+
+class Feedback(models.Model):
+    stars = models.IntegerField()
+    comments = models.TextField()
+
+class Contact(models.Model):
+    name = models.CharField(max_length=200)
+    email = models.EmailField()
+    subject = models.TextField()
+
+    def __str__(self):
+        return self.name
 
 class DeliveryPerson(models.Model):
     DELIVERY_STATUS_CHOICES = [
@@ -29,6 +54,14 @@ class DeliveryPerson(models.Model):
     last_login = models.DateTimeField(blank=True, null=True)
     note = models.TextField(blank=True, null=True)
 
-    
     def __str__(self):
         return f'{self.first_name} {self.last_name}'
+
+class DeliveryPersonLocation(models.Model):
+    delivery_person = models.OneToOneField(DeliveryPerson, on_delete=models.CASCADE)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6)
+    last_updated = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Location for {self.delivery_person.first_name} {self.delivery_person.last_name}"

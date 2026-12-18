@@ -1,9 +1,17 @@
 from django.contrib import admin
+from customer.models import customerUser, Contact, Order
 
+class UserAdmin(admin.ModelAdmin):
+    list_display = ['name', 'email', 'campus_zone', 'campus_block', 'address']
+    search_fields = ('name', 'email', 'campus_block', 'address')
+    list_filter = ('campus_zone',)
 
-class StudentAdmin(admin.ModelAdmin):
-    list_display = ('first_name', 'last_name', 'father_name', 'mother_name', 'student_class', 'phone_number', 'class_teacher', 'date_of_join')
-    search_fields = ('first_name', 'last_name', 'father_name', 'mother_name', 'phone_number', 'class_teacher__first_name', 'class_teacher__last_name')
-    list_filter = ('student_class', 'class_teacher', 'date_of_join')
+admin.site.register(customerUser, UserAdmin)
+admin.site.register(Contact)
 
-# admin.site.register(Student, StudentAdmin)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ['order_no', 'customer', 'item', 'quantity', 'sum_of_price', 'status', 'restaurant_name', 'delivery_person', 'date_time']
+    search_fields = ('order_no', 'customer__name', 'restaurant_name', 'delivery_person')
+    list_filter = ('status', 'restaurant_name', 'date_time', 'delivery_person')
+
+admin.site.register(Order, OrderAdmin)
